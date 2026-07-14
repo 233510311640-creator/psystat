@@ -1,0 +1,4 @@
+Participant_ID,Stress_1,Stress_2,Stress_3,Stress_4,Stress_5,Stress_6,Stress_7,Stress_8,Stress_9,Stress_10,Group
+P001,1,2,3,4,5,1,2,3,4,5,Control
+P002,5,5,5,5,5,5,5,5,5,5,Treatment
+P003,1,1,1,1,1,1,1,1,99,99,Control

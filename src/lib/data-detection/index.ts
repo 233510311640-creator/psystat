@@ -1,3 +1,6 @@
+import { isMissingValue } from '@/lib/scoring';
+import type { VariableConfig, VariableType } from '@/types/variables';
+
 export interface DatasetSummary {
   totalRows: number;
   totalColumns: number;
@@ -5,6 +8,78 @@ export interface DatasetSummary {
   duplicateColumns: number;
   emptyColumns: number;
   mixedTypesColumns: string[];
+}
+
+function isBlankValue(value: unknown): boolean {
+  return value === null
+    || value === undefined
+    || (typeof value === 'string' && value.trim() === '');
+}
+
+function isNumericValue(value: unknown): boolean {
+  return (typeof value === 'number' && Number.isFinite(value))
+    || (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)));
+}
+
+function getValueKey(value: unknown): string {
+  return `${typeof value}:${String(value)}`;
+}
+
+function inferVariableType(header: string, values: unknown[]): VariableType {
+  if (/^(participant|subject|respondent|case)?_?id$/i.test(header.trim())) {
+    return 'identifier';
+  }
+
+  return values.length > 0 && values.every(isNumericValue) ? 'scale' : 'nominal';
+}
+
+function summarizeValues(values: unknown[], missingValueCodes: VariableConfig['missingValueCodes']) {
+  const observedValues = values.filter((value) => !isMissingValue(value, missingValueCodes));
+  const uniqueValues = Array.from(
+    new Map(observedValues.map((value) => [getValueKey(value), value])).values()
+  );
+
+  return {
+    missingValues: values.length - observedValues.length,
+    uniqueValues: uniqueValues.length,
+    examples: uniqueValues.slice(0, 3),
+  };
+}
+
+export function createVariableConfigurations(
+  data: unknown[][],
+  headers: string[]
+): VariableConfig[] {
+  return headers.map((header, columnIndex) => {
+    const values = data.map((row) => row[columnIndex]);
+    const observedValues = values.filter((value) => !isBlankValue(value));
+    const detectedType = inferVariableType(header, observedValues);
+    const summary = summarizeValues(values, []);
+
+    return {
+      id: `col-${columnIndex}`,
+      originalName: header,
+      displayName: header,
+      detectedType,
+      selectedType: detectedType,
+      isExcluded: false,
+      missingValueCodes: [],
+      ...summary,
+    };
+  });
+}
+
+export function refreshVariableStatistics(
+  data: unknown[][],
+  configurations: VariableConfig[]
+): VariableConfig[] {
+  return configurations.map((configuration, columnIndex) => ({
+    ...configuration,
+    ...summarizeValues(
+      data.map((row) => row[columnIndex]),
+      configuration.missingValueCodes
+    ),
+  }));
 }
 
 /**

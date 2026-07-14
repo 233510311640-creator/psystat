@@ -18,7 +18,7 @@ const Switch = forwardRef<HTMLInputElement, SwitchProps>(
     };
 
     return (
-      <div className="relative inline-flex h-6 w-11 items-center rounded-full">
+      <label className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center">
         <input
           type="checkbox"
           checked={checked}
@@ -30,20 +30,9 @@ const Switch = forwardRef<HTMLInputElement, SwitchProps>(
           ref={ref}
           {...props}
         />
-        <div className={`
-          pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white transition 
-          peer-checked:translate-x-6 peer-checked:bg-indigo-600
-          relative
-        `}>
-          {/* Thumb */}
-        </div>
-        <div className={`
-          absolute inset-y-0 left-0 flex items-center justify-start rounded-full bg-gray-200 transition 
-          peer-checked:bg-indigo-600
-          w-11 h-6
-        `}
-        />
-      </div>
+        <span className="pointer-events-none absolute inset-0 rounded-full border border-[var(--border)] bg-[var(--app-background)] transition-colors peer-checked:border-[var(--primary-blue)] peer-checked:bg-[var(--primary-blue)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--light-blue)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--app-background)]" />
+        <span className="pointer-events-none relative ml-1 h-4 w-4 rounded-full bg-[var(--secondary-text)] shadow-sm transition-transform peer-checked:translate-x-5 peer-checked:bg-white" />
+      </label>
     );
   }
 );

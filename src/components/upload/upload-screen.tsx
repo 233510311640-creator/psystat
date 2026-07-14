@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Upload, FileText, X } from 'lucide-react';
+import { CheckCircle2, FileSpreadsheet, FileText, LockKeyhole, Upload, X } from 'lucide-react';
 import { parseExcelFile, parseCSVFile } from '@/lib/file-parsing';
 import { isValidFileType } from '@/lib/validation';
+import { formatFileSize } from '@/lib/utils';
 
 interface UploadScreenProps {
   onFileUploaded: (file: File, data: unknown[][], headers: string[], sheets?: string[]) => void;
@@ -16,22 +17,18 @@ export function UploadScreen({ onFileUploaded }: UploadScreenProps) {
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Define handleFile at the top so it's available when needed
   const handleFile = async (file: File) => {
-    // Check if file size is within limit (10 MB)
-    const maxSize = 10 * 1024 * 1024; // 10 MB in bytes
+    const maxSize = 10 * 1024 * 1024;
     if (file.size > maxSize) {
-      setError('File size exceeds 10MB limit');
+      setError('File size exceeds the 10 MB limit. Choose a smaller file.');
       return;
     }
 
-    // Check file type
     if (!isValidFileType(file.name)) {
-      setError('Unsupported file type. Please upload a CSV or Excel file (.csv, .xlsx, .xls)');
+      setError('Unsupported file type. Choose a CSV or Excel file (.csv, .xlsx, .xls).');
       return;
     }
 
-    // Clear error when valid file is selected
     setError(null);
 
     try {
@@ -44,127 +41,122 @@ export function UploadScreen({ onFileUploaded }: UploadScreenProps) {
         data = csvData.data;
         headers = csvData.headers;
       } else {
-        // Excel file
         const excelData = await parseExcelFile(file);
         data = excelData.data;
         headers = excelData.headers;
         sheets = excelData.sheets || [];
       }
 
+      if (headers.length === 0) {
+        setError('The file is empty or does not contain a header row.');
+        return;
+      }
+
       onFileUploaded(file, data, headers, sheets);
     } catch (err) {
       console.error('Error parsing file:', err);
-      setError('Failed to process file. Please try another file.');
+      setError('We could not process this file. Check its structure or try another file.');
     }
   };
 
-  const handleDragEnter = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
+  const acceptFile = (file: File) => {
+    setSelectedFile(file);
+    void handleFile(file);
   };
 
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
+  const handleDrop = (event: React.DragEvent) => {
+    event.preventDefault();
     setIsDragging(false);
+    if (event.dataTransfer.files?.[0]) acceptFile(event.dataTransfer.files[0]);
   };
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      setSelectedFile(e.dataTransfer.files[0]);
-      handleFile(e.dataTransfer.files[0]);
-    }
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setSelectedFile(e.target.files[0]);
-      handleFile(e.target.files[0]);
-    }
-  };
-
-  const triggerFileSelect = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
-  };
-
-  const removeFile = () => {
-    setSelectedFile(null);
-    setError(null);
-  };
+  const triggerFileSelect = () => fileInputRef.current?.click();
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <h2 className="text-xl font-semibold text-gray-900 mb-6">Upload your dataset</h2>
-      
-      <div 
-        className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${isDragging ? 'border-indigo-500 bg-indigo-50' : 'border-gray-300 hover:border-gray-400'}`}
-        onDragEnter={handleDragEnter}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-        onClick={triggerFileSelect}
-      >
-        <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-        <p className="text-lg font-medium text-gray-900 mb-2">Drag and drop your file here</p>
-        <p className="text-gray-500 mb-4">or</p>
-        <Button variant="outline">Browse files</Button>
-        
-        <input
-          type="file"
-          ref={fileInputRef}
-          onChange={handleFileChange}
-          className="hidden"
-          accept=".csv,.xlsx,.xls"
-        />
+    <section aria-labelledby="upload-title" className="surface-card mx-auto max-w-5xl overflow-hidden">
+      <div className="border-b border-[var(--border)] px-5 py-5 sm:px-7 sm:py-6">
+        <p className="eyebrow">Step 1 of 4</p>
+        <h1 id="upload-title" className="page-title mt-2">Upload your dataset</h1>
+        <p className="page-guidance">Start with a CSV or Excel file. PsyStat reads it locally and guides you through validation before any scoring begins.</p>
       </div>
 
-      {selectedFile && (
-        <div className="mt-4 flex items-center justify-between bg-gray-50 rounded-lg p-4">
-          <div className="flex items-center">
-            <FileText className="h-5 w-5 text-gray-500 mr-2" />
+      <div className="p-5 sm:p-7">
+        <div
+          onDragEnter={(event) => { event.preventDefault(); setIsDragging(true); }}
+          onDragOver={(event) => event.preventDefault()}
+          onDragLeave={(event) => { event.preventDefault(); setIsDragging(false); }}
+          onDrop={handleDrop}
+          className={`group flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-10 text-center transition-colors ${
+            isDragging
+              ? 'border-[var(--light-blue)] bg-[rgba(137,217,255,0.08)]'
+              : 'border-[var(--border-hover)] bg-[rgba(7,16,28,0.48)] hover:border-[var(--light-blue)] hover:bg-[rgba(22,36,58,0.44)]'
+          }`}
+        >
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[rgba(137,217,255,0.2)] bg-[rgba(137,217,255,0.08)] text-[var(--light-blue)] transition-transform group-hover:-translate-y-0.5">
+            <Upload aria-hidden="true" className="h-6 w-6" />
+          </div>
+          <h2 className="mt-5 text-lg font-semibold tracking-[-0.02em] text-[var(--primary-text)]">Drop your dataset here</h2>
+          <p className="mt-2 max-w-md text-sm leading-6 text-[var(--secondary-text)]">Drag and drop a file, or browse from your device. Maximum file size is 10 MB.</p>
+          <Button type="button" className="mt-5" onClick={triggerFileSelect}>Browse files</Button>
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={(event) => event.target.files?.[0] && acceptFile(event.target.files[0])}
+            className="hidden"
+            accept=".csv,.xlsx,.xls"
+          />
+          <div className="mt-5 flex flex-wrap justify-center gap-2" aria-label="Supported formats">
+            {['CSV', 'XLSX', 'XLS'].map((format) => <span key={format} className="status-badge">{format}</span>)}
+          </div>
+        </div>
+
+        {selectedFile && (
+          <div className="surface-elevated mt-4 flex items-center gap-3 p-4" aria-live="polite">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[rgba(137,217,255,0.08)] text-[var(--light-blue)]">
+              {selectedFile.name.toLowerCase().endsWith('.csv')
+                ? <FileText aria-hidden="true" className="h-5 w-5" />
+                : <FileSpreadsheet aria-hidden="true" className="h-5 w-5" />}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-[var(--primary-text)]">{selectedFile.name}</p>
+              <p className="data-value mt-0.5 text-xs text-[var(--muted-text)]">{formatFileSize(selectedFile.size)}</p>
+            </div>
+            <CheckCircle2 aria-label="File selected" className="h-4 w-4 text-[var(--success)]" />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => { setSelectedFile(null); setError(null); }}
+              aria-label={`Remove ${selectedFile.name}`}
+            >
+              <X aria-hidden="true" className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
+
+        {error && (
+          <div role="alert" className="mt-4 rounded-xl border border-[rgba(248,113,113,0.3)] bg-[rgba(248,113,113,0.08)] p-4 text-sm text-[var(--error)]">
+            <span className="font-semibold">File not accepted. </span>{error}
+          </div>
+        )}
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <div className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[rgba(7,16,28,0.3)] p-4">
+            <LockKeyhole aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--success)]" />
             <div>
-              <p className="text-sm font-medium text-gray-900">{selectedFile.name}</p>
-              <p className="text-xs text-gray-500">
-                {Math.round(selectedFile.size / 1024)} KB
-              </p>
+              <p className="text-sm font-medium text-[var(--primary-text)]">Private processing</p>
+              <p className="mt-1 text-xs leading-5 text-[var(--secondary-text)]">The file is processed in this browser and is not uploaded.</p>
             </div>
           </div>
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            onClick={removeFile}
-            className="text-gray-500 hover:text-gray-700"
-          >
-            <X className="h-4 w-4" />
-          </Button>
+          <div className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[rgba(7,16,28,0.3)] p-4">
+            <FileSpreadsheet aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--light-blue)]" />
+            <div>
+              <p className="text-sm font-medium text-[var(--primary-text)]">Structured data works best</p>
+              <p className="mt-1 text-xs leading-5 text-[var(--secondary-text)]">Use one header row and one participant per row.</p>
+            </div>
+          </div>
         </div>
-      )}
-
-      {error && (
-        <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-          <p className="text-sm text-red-700">{error}</p>
-        </div>
-      )}
-
-      <div className="mt-8 text-sm text-gray-600">
-        <p className="mb-2">Supported file formats:</p>
-        <ul className="list-disc list-inside space-y-1">
-          <li>CSV files (.csv)</li>
-          <li>Excel files (.xlsx, .xls)</li>
-        </ul>
-        
-        <p className="mt-4">
-          Large datasets may take longer to process locally in your browser.
-        </p>
       </div>
-    </div>
+    </section>
   );
 }

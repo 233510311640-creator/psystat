@@ -7,6 +7,8 @@ export type VariableType =
   | 'date'
   | 'excluded';
 
+export type MissingValueCode = string | number | boolean;
+
 export interface VariableTypeOption {
   value: VariableType;
   label: string;
@@ -32,4 +34,5 @@ export interface VariableConfig {
   missingValues: number;
   uniqueValues: number;
   examples: unknown[];
+  missingValueCodes: MissingValueCode[];
 }
