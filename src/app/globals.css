@@ -308,6 +308,53 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+.reliability-workspace table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.reliability-workspace thead {
+  background: #0d1828;
+}
+
+.reliability-workspace tbody tr {
+  transition: background-color 150ms ease;
+}
+
+.reliability-workspace tbody tr:hover {
+  background: rgba(52, 71, 102, 0.25);
+}
+
+@media print {
+  html,
+  body {
+    background: white !important;
+    color: #111827 !important;
+  }
+
+  aside[aria-label="Desktop workspace navigation"],
+  header,
+  .reliability-workspace button,
+  #workspace-help {
+    display: none !important;
+  }
+
+  .lg\:pl-60 {
+    padding-left: 0 !important;
+  }
+
+  .surface-card {
+    break-inside: avoid;
+    border-color: #cbd5e1 !important;
+    background: white !important;
+    box-shadow: none !important;
+  }
+
+  .reliability-workspace * {
+    color: #111827 !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

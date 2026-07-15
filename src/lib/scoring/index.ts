@@ -1,11 +1,13 @@
 import type {
   ParticipantScore,
+  QuestionnaireScoringState,
   ScoringConfiguration,
   ScoringResult,
   ScoringSummary,
   SubscaleDefinition,
 } from '@/types/scoring';
 import type { MissingValueCode } from '@/types/variables';
+import type { VariableConfig } from '@/types/variables';
 
 const NO_ITEMS_ERROR = 'Select at least one questionnaire item.';
 const INVALID_SCALE_ERROR = 'Minimum score must be lower than maximum score.';
@@ -205,6 +207,46 @@ function createEmptySummary(participantCount: number): ScoringSummary {
     insufficientResponseCount: 0,
     outOfRangeParticipantCount: 0,
     outOfRangeCountsByItem: {},
+  };
+}
+
+export function buildScoringConfiguration(
+  configurations: VariableConfig[],
+  scoringState: QuestionnaireScoringState
+): ScoringConfiguration {
+  const selectedItemIds = new Set(scoringState.selectedItemIds);
+  const selectedItems = configurations.filter((configuration) => (
+    selectedItemIds.has(configuration.id)
+    && !configuration.isExcluded
+    && (configuration.selectedType === 'scale' || configuration.selectedType === 'ordinal')
+  ));
+  const includedItemIds = new Set(selectedItems.map((item) => item.id));
+  const identifier = configurations.find((configuration) => (
+    !configuration.isExcluded && configuration.selectedType === 'identifier'
+  ));
+
+  return {
+    items: selectedItems.map((item) => ({
+      id: item.id,
+      columnIndex: configurations.indexOf(item),
+      name: item.displayName,
+      type: item.selectedType as 'ordinal' | 'scale',
+      missingValueCodes: item.missingValueCodes,
+    })),
+    minimumScore: scoringState.minimumScore,
+    maximumScore: scoringState.maximumScore,
+    reverseScoredItemIds: scoringState.reverseScoredItemIds.filter((itemId) => (
+      includedItemIds.has(itemId)
+    )),
+    missingDataRule: scoringState.missingDataRule,
+    includeTotalScore: scoringState.includeTotalScore,
+    includeMeanScore: scoringState.includeMeanScore,
+    subscales: scoringState.subscales.map((subscale) => ({
+      ...subscale,
+      itemIds: subscale.itemIds.filter((itemId) => includedItemIds.has(itemId)),
+    })),
+    identifierColumnIndex: identifier ? configurations.indexOf(identifier) : undefined,
+    identifierName: identifier?.displayName,
   };
 }
 

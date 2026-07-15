@@ -69,6 +69,35 @@ export async function configureQuestionnaire(page: Page): Promise<void> {
   if (!(await meanScore.isChecked())) await meanScore.check();
 }
 
+export async function configureReliabilityFixture(
+  page: Page,
+  itemNames: string[] = ['Positive_1', 'Positive_2', 'Positive_3']
+): Promise<void> {
+  await uploadCsv(page, 'reliability.csv');
+  await openVariableConfiguration(page);
+  await page.getByLabel('Missing-value codes to apply').fill('99');
+  await page.getByRole('button', { name: 'Apply to included variables' }).click();
+  await page.getByRole('button', { name: 'Prepare analysis', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Questionnaire scoring' })).toBeVisible();
+
+  for (const itemName of itemNames) {
+    await checkControlledCheckbox(page, `Select ${itemName}`);
+  }
+
+  await clickWorkflowButton(page, 'Continue to response scale');
+  await page.getByLabel('Minimum score').fill('1');
+  await page.getByLabel('Maximum score').fill('5');
+  await clickWorkflowButton(page, 'Continue to reverse scoring');
+  await clickWorkflowButton(page, 'Continue to missing-data rule');
+  await page.getByRole('radio', { name: /Require all items/ }).check();
+  await clickWorkflowButton(page, 'Continue to score definitions');
+}
+
+export async function openReliability(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Reliability', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Internal consistency results' })).toBeVisible();
+}
+
 export async function expectNoPageOverflow(page: Page): Promise<void> {
   await expect.poll(async () => page.evaluate(() => (
     document.documentElement.scrollWidth > document.documentElement.clientWidth

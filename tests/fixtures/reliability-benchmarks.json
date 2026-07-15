@@ -1,0 +1,159 @@
+{
+  "tolerance": 1e-10,
+  "reference": "Independent Python 3 standard-library implementation in scripts/validate_reliability.py",
+  "fixtures": [
+    {
+      "name": "high-consistency",
+      "items": ["I1", "I2", "I3", "I4"],
+      "rows": [[1, 1, 2, 1], [2, 2, 2, 2], [3, 3, 3, 3], [4, 4, 4, 4], [5, 5, 4, 5], [2, 2, 3, 2]],
+      "expected": {
+        "alpha": 0.9793939393939395,
+        "validN": 6,
+        "meanTotal": 11.5,
+        "sdTotal": 5.244044240850758,
+        "itemMeans": [2.8333333333333335, 2.8333333333333335, 3.0, 2.8333333333333335],
+        "itemSDs": [1.4719601443879744, 1.4719601443879744, 0.8944271909999159, 1.4719601443879744],
+        "correctedItemTotalCorrelations": [0.9952439018428016, 0.9952439018428016, 0.9114654303753, 0.9952439018428016],
+        "alphaIfDeleted": [0.9602803738317759, 0.9602803738317759, 1.0, 0.9602803738317759]
+      }
+    },
+    {
+      "name": "moderate-consistency",
+      "items": ["I1", "I2", "I3", "I4"],
+      "rows": [[1, 2, 1, 3], [2, 1, 3, 2], [3, 4, 2, 4], [4, 3, 5, 3], [5, 5, 4, 5], [2, 3, 2, 1], [4, 2, 4, 4]],
+      "expected": {
+        "alpha": 0.8253968253968254,
+        "validN": 7,
+        "meanTotal": 12.0,
+        "sdTotal": 4.47213595499958,
+        "itemMeans": [3.0, 2.857142857142857, 3.0, 3.142857142857143],
+        "itemSDs": [1.4142135623730951, 1.3451854182690985, 1.4142135623730951, 1.3451854182690985],
+        "correctedItemTotalCorrelations": [0.9476225544736292, 0.5175228505477358, 0.5298129428260175, 0.6450774147348766],
+        "alphaIfDeleted": [0.6280788177339902, 0.8369565217391305, 0.8345864661654137, 0.7823529411764705]
+      }
+    },
+    {
+      "name": "negative-covariance",
+      "items": ["I1", "I2", "I3"],
+      "rows": [[1, 5, 1], [2, 4, 2], [3, 3, 3], [4, 2, 4], [5, 1, 5]],
+      "expected": {
+        "alpha": -3.0,
+        "validN": 5,
+        "meanTotal": 9.0,
+        "sdTotal": 1.5811388300841898,
+        "itemMeans": [3.0, 3.0, 3.0],
+        "itemSDs": [1.5811388300841898, 1.5811388300841898, 1.5811388300841898],
+        "correctedItemTotalCorrelations": [null, -1.0, null],
+        "alphaIfDeleted": [null, 1.0, null]
+      }
+    },
+    {
+      "name": "constant-item",
+      "items": ["I1", "I2", "I3"],
+      "rows": [[1, 2, 1], [2, 2, 2], [3, 2, 4], [4, 2, 4], [5, 2, 5]],
+      "expected": {
+        "alpha": 0.7352941176470587,
+        "validN": 5,
+        "meanTotal": 8.2,
+        "sdTotal": 3.1937438845342623,
+        "itemMeans": [3.0, 2.0, 3.2],
+        "itemSDs": [1.5811388300841898, 0.0, 1.6431676725154984],
+        "correctedItemTotalCorrelations": [0.9622504486493763, null, 0.9622504486493763],
+        "alphaIfDeleted": [0.0, 0.980392156862745, 0.0]
+      }
+    },
+    {
+      "name": "missing-values",
+      "items": ["I1", "I2", "I3"],
+      "rows": [[1, 2, 1], [2, null, 2], [3, 3, 3], [4, 4, null], [5, 5, 5], [null, 2, 2]],
+      "expected": {
+        "alpha": 0.989010989010989,
+        "validN": 3,
+        "meanTotal": 9.333333333333334,
+        "sdTotal": 5.507570547286102,
+        "itemMeans": [3.0, 3.2, 2.6],
+        "itemSDs": [1.5811388300841898, 1.3038404810405297, 1.51657508881031],
+        "correctedItemTotalCorrelations": [0.9966158955401239, 0.9819805060619656, 0.9966158955401239],
+        "alphaIfDeleted": [0.973913043478261, 1.0, 0.97196261682243]
+      }
+    },
+    {
+      "name": "two-item-scale",
+      "items": ["I1", "I2"],
+      "rows": [[1, 1], [2, 2], [3, 2], [4, 4], [5, 5]],
+      "expected": {
+        "alpha": 0.980392156862745,
+        "validN": 5,
+        "meanTotal": 5.8,
+        "sdTotal": 3.1937438845342623,
+        "itemMeans": [3.0, 2.8],
+        "itemSDs": [1.5811388300841898, 1.6431676725154984],
+        "correctedItemTotalCorrelations": [0.9622504486493763, 0.9622504486493763],
+        "alphaIfDeleted": [null, null]
+      }
+    },
+    {
+      "name": "single-item-invalid",
+      "items": ["I1"],
+      "rows": [[1], [2], [3], [4]],
+      "expected": {
+        "alpha": null,
+        "validN": 4,
+        "meanTotal": 2.5,
+        "sdTotal": 1.2909944487358056,
+        "itemMeans": [2.5],
+        "itemSDs": [1.2909944487358056],
+        "correctedItemTotalCorrelations": [null],
+        "alphaIfDeleted": [null]
+      }
+    },
+    {
+      "name": "zero-total-variance",
+      "items": ["I1", "I2"],
+      "rows": [[1, 3], [2, 2], [3, 1]],
+      "expected": {
+        "alpha": null,
+        "validN": 3,
+        "meanTotal": 4.0,
+        "sdTotal": 0.0,
+        "itemMeans": [2.0, 2.0],
+        "itemSDs": [1.0, 1.0],
+        "correctedItemTotalCorrelations": [-1.0, -1.0],
+        "alphaIfDeleted": [null, null]
+      }
+    },
+    {
+      "name": "small-sample",
+      "items": ["I1", "I2", "I3"],
+      "rows": [[1, 1, 2], [3, 2, 3], [5, 4, 5]],
+      "expected": {
+        "alpha": 0.9868421052631577,
+        "validN": 3,
+        "meanTotal": 8.666666666666666,
+        "sdTotal": 5.033222956847166,
+        "itemMeans": [3.0, 2.3333333333333335, 3.3333333333333335],
+        "itemSDs": [2.0, 1.5275252316519468, 1.5275252316519468],
+        "correctedItemTotalCorrelations": [0.9819805060619656, 0.9941916256019199, 0.9941916256019199],
+        "alphaIfDeleted": [1.0, 0.972972972972973, 0.972972972972973]
+      }
+    },
+    {
+      "name": "reverse-scored-item",
+      "items": ["I1", "I2", "I3"],
+      "rows": [[1, 5, 1], [2, 4, 2], [3, 3, 3], [4, 2, 4], [5, 1, 5]],
+      "reverseScoredColumns": [1],
+      "minimumScore": 1,
+      "maximumScore": 5,
+      "expected": {
+        "alpha": 1.0,
+        "validN": 5,
+        "meanTotal": 9.0,
+        "sdTotal": 4.743416490252569,
+        "itemMeans": [3.0, 3.0, 3.0],
+        "itemSDs": [1.5811388300841898, 1.5811388300841898, 1.5811388300841898],
+        "correctedItemTotalCorrelations": [1.0, 1.0, 1.0],
+        "alphaIfDeleted": [1.0, 1.0, 1.0]
+      }
+    }
+  ]
+}

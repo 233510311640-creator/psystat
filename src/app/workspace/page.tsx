@@ -23,12 +23,16 @@ import { UploadScreen } from '@/components/upload/upload-screen';
 import { DatasetPreview } from '@/components/dataset/dataset-preview';
 import { VariableConfiguration } from '@/components/variables/variable-configuration';
 import { QuestionnaireScoring } from '@/components/scoring/questionnaire-scoring';
+import { ReliabilityAnalysis } from '@/components/reliability/reliability-analysis';
 import {
   createVariableConfigurations,
   refreshVariableStatistics,
 } from '@/lib/data-detection';
 import { Steps } from '@/types/steps';
 import { createDefaultScoringState } from '@/types/scoring';
+import { createDefaultReliabilityState } from '@/types/reliability';
+import { validateScaleRange } from '@/lib/scoring';
+import type { ReliabilityConfigurationState } from '@/types/reliability';
 import type { QuestionnaireScoringState } from '@/types/scoring';
 import type { VariableConfig } from '@/types/variables';
 
@@ -56,7 +60,7 @@ const navigationItems: NavigationItem[] = [
   { label: 'Dataset', icon: Database, target: 'dataset' },
   { label: 'Variables', icon: SlidersHorizontal, target: 'variables' },
   { label: 'Questionnaire scoring', icon: ClipboardCheck, target: 'scoring' },
-  { label: 'Reliability', icon: BarChart3, target: 'reliability', badge: 'Coming next' },
+  { label: 'Reliability', icon: BarChart3, target: 'reliability' },
   { label: 'Results', icon: FileSpreadsheet, target: 'results' },
   { label: 'Export', icon: Download, target: 'export' },
   { label: 'Help', icon: CircleHelp, target: 'help' },
@@ -73,6 +77,9 @@ export default function Workspace() {
   const [scoringState, setScoringState] = useState<QuestionnaireScoringState>(
     createDefaultScoringState
   );
+  const [reliabilityState, setReliabilityState] = useState<ReliabilityConfigurationState>(
+    createDefaultReliabilityState
+  );
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
   const [activeArea, setActiveArea] = useState<NavigationItem['target']>('new');
   const [scoringSectionRequest, setScoringSectionRequest] = useState<ScoringSectionRequest>();
@@ -86,6 +93,7 @@ export default function Workspace() {
     setVariableConfigurations(configurations);
     setInitialVariableConfigurations(configurations);
     setScoringState(createDefaultScoringState());
+    setReliabilityState(createDefaultReliabilityState());
     setSelectedSheet(sheets && sheets.length > 0 ? sheets[0] : '');
     setCurrentStep(Steps.Review);
     setActiveArea('dataset');
@@ -119,6 +127,7 @@ export default function Workspace() {
   const handleResetVariableConfigurations = () => {
     setVariableConfigurations(initialVariableConfigurations);
     setScoringState(createDefaultScoringState());
+    setReliabilityState(createDefaultReliabilityState());
   };
 
   const moveToStep = (step: Steps) => {
@@ -153,6 +162,7 @@ export default function Workspace() {
     setVariableConfigurations([]);
     setInitialVariableConfigurations([]);
     setScoringState(createDefaultScoringState());
+    setReliabilityState(createDefaultReliabilityState());
     setScoringSectionRequest(undefined);
     setCurrentStep(Steps.Upload);
     setActiveArea('new');
@@ -162,8 +172,13 @@ export default function Workspace() {
     setScoringSectionRequest((current) => ({ section, nonce: (current?.nonce ?? 0) + 1 }));
   };
 
+  const reliabilityIsReady = Boolean(
+    parsedData
+    && scoringState.selectedItemIds.length > 0
+    && validateScaleRange(scoringState.minimumScore, scoringState.maximumScore)
+  );
+
   const handleNavigation = (target: NavigationItem['target']) => {
-    if (target === 'reliability') return;
     setMobileNavigationOpen(false);
 
     if (target === 'new') {
@@ -179,6 +194,10 @@ export default function Workspace() {
 
     if (target === 'dataset') moveToStep(Steps.Review);
     if (target === 'variables') moveToStep(Steps.Configure);
+    if (target === 'reliability' && reliabilityIsReady) {
+      setCurrentStep(Steps.Prepare);
+      setActiveArea('reliability');
+    }
     if (target === 'scoring' || target === 'results' || target === 'export') {
       setCurrentStep(Steps.Prepare);
       setActiveArea(target);
@@ -191,7 +210,9 @@ export default function Workspace() {
     if (step === Steps.Upload || parsedData) moveToStep(step);
   };
 
-  const currentTitle = steps.find((step) => step.id === currentStep)?.title ?? 'Workspace';
+  const currentTitle = activeArea === 'reliability'
+    ? 'Reliability analysis'
+    : steps.find((step) => step.id === currentStep)?.title ?? 'Workspace';
 
   const sidebar = (
     <div className="flex h-full flex-col">
@@ -209,7 +230,8 @@ export default function Workspace() {
         {navigationItems.map((item) => {
           const Icon = item.icon;
           const requiresDataset = !['new', 'help'].includes(item.target);
-          const isDisabled = item.target === 'reliability' || (requiresDataset && !parsedData);
+          const isDisabled = (item.target === 'reliability' && !reliabilityIsReady)
+            || (requiresDataset && !parsedData);
           const isActive = activeArea === item.target;
 
           return (
@@ -349,7 +371,7 @@ export default function Workspace() {
                 />
               )}
 
-              {currentStep === Steps.Prepare && parsedData && (
+              {currentStep === Steps.Prepare && parsedData && activeArea !== 'reliability' && (
                 <QuestionnaireScoring
                   key={scoringSectionRequest?.nonce ?? 0}
                   data={parsedData}
@@ -361,6 +383,19 @@ export default function Workspace() {
                   onReset={handleReset}
                   fileName={fileData?.name || 'psystat_dataset'}
                   initialSection={scoringSectionRequest?.section}
+                />
+              )}
+
+              {currentStep === Steps.Prepare && parsedData && activeArea === 'reliability' && (
+                <ReliabilityAnalysis
+                  data={parsedData}
+                  headers={columnHeaders}
+                  configurations={variableConfigurations}
+                  scoringState={scoringState}
+                  reliabilityState={reliabilityState}
+                  onReliabilityStateChange={setReliabilityState}
+                  onBackToScoring={() => handleNavigation('scoring')}
+                  fileName={fileData?.name || 'psystat_dataset'}
                 />
               )}
             </div>

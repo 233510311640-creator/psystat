@@ -1,6 +1,6 @@
 # Statistical Validation Contract
 
-This document defines the deterministic scoring behavior implemented in Task 002. It is a calculation contract, not evidence that a questionnaire is psychometrically valid.
+This document defines the deterministic scoring behavior implemented in Task 002 and the scored-data boundary used by Task 003. It is a calculation contract, not evidence that a questionnaire is psychometrically valid.
 
 ## Eligible variables
 
@@ -83,9 +83,13 @@ The scoring engine clones every imported row before appending derived values. Ex
 
 The JSON export records the selected items, item column indexes and names, custom missing codes, range, reverse-scored items, completion rule, score types, subscales, and exact formula text.
 
+## Reliability boundary
+
+Task 003 consumes the derived per-item values from this scoring engine. It does not reparse raw cells or repeat reverse-scoring decisions. Missing and out-of-range cells remain unavailable, while finite reversed values enter reliability analysis in their scored direction. The complete reliability formula, missing-data contract, warnings, benchmark fixtures, and independent comparison process are recorded in [RELIABILITY_VALIDATION.md](RELIABILITY_VALIDATION.md).
+
 ## Limitations
 
-- Cronbach's alpha and other reliability coefficients are not implemented.
+- Cronbach's alpha is implemented in Task 003; other reliability coefficients and alpha confidence intervals are not.
 - No inferential tests, factor analysis, norms, cut scores, or clinical interpretation are provided.
 - PsyStat does not validate whether selected items form a legitimate questionnaire or whether reverse-scored items were chosen correctly.
 - Partial total scores are not prorated or imputed.

@@ -7,10 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { createCsv, downloadTextFile } from '@/lib/export';
-import { scoreDataset, validateScaleRange } from '@/lib/scoring';
+import { buildScoringConfiguration, scoreDataset, validateScaleRange } from '@/lib/scoring';
 import type {
   QuestionnaireScoringState,
-  ScoringConfiguration,
   SubscaleDefinition,
 } from '@/types/scoring';
 import type { VariableConfig } from '@/types/variables';
@@ -128,34 +127,10 @@ export function QuestionnaireScoring({
     [selectedItems]
   );
 
-  const scoringConfiguration = useMemo<ScoringConfiguration>(() => {
-    const identifier = configurations.find((configuration) => (
-      !configuration.isExcluded && configuration.selectedType === 'identifier'
-    ));
-    const identifierColumnIndex = identifier ? configurations.indexOf(identifier) : undefined;
-
-    return {
-      items: selectedItems.map((item) => ({
-        id: item.id,
-        columnIndex: configurations.indexOf(item),
-        name: item.displayName,
-        type: item.selectedType as 'ordinal' | 'scale',
-        missingValueCodes: item.missingValueCodes,
-      })),
-      minimumScore: scoringState.minimumScore,
-      maximumScore: scoringState.maximumScore,
-      reverseScoredItemIds: scoringState.reverseScoredItemIds.filter((itemId) => selectedItemIds.has(itemId)),
-      missingDataRule: scoringState.missingDataRule,
-      includeTotalScore: scoringState.includeTotalScore,
-      includeMeanScore: scoringState.includeMeanScore,
-      subscales: scoringState.subscales.map((subscale) => ({
-        ...subscale,
-        itemIds: subscale.itemIds.filter((itemId) => selectedItemIds.has(itemId)),
-      })),
-      identifierColumnIndex,
-      identifierName: identifier?.displayName,
-    };
-  }, [configurations, scoringState, selectedItemIds, selectedItems]);
+  const scoringConfiguration = useMemo(
+    () => buildScoringConfiguration(configurations, scoringState),
+    [configurations, scoringState]
+  );
 
   const scoringResult = useMemo(
     () => scoreDataset(data, headers, scoringConfiguration),
