@@ -8,7 +8,7 @@ test('rejects unsupported file types', async ({ page }) => {
     mimeType: 'text/plain',
     buffer: Buffer.from('not a dataset'),
   });
-  await expect(page.getByRole('alert').filter({ hasText: 'file type is not supported' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'filename must end in .csv' })).toBeVisible();
 });
 
 test('rejects files larger than 10 MB using an in-memory fixture', async ({ page }) => {
@@ -18,7 +18,7 @@ test('rejects files larger than 10 MB using an in-memory fixture', async ({ page
     mimeType: 'text/csv',
     buffer: Buffer.alloc((10 * 1024 * 1024) + 1, 65),
   });
-  await expect(page.getByRole('alert').filter({ hasText: 'larger than 10 MB' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'larger than the 10 MB safety limit' })).toBeVisible();
 });
 
 test('rejects an empty CSV with a recoverable validation message', async ({ page }) => {

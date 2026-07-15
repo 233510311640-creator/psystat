@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, FileSpreadsheet, FileText, LockKeyhole, Upload, X } from 'lucide-react';
 import { parseExcelFile, parseCSVFile } from '@/lib/file-parsing';
-import { isValidFileType } from '@/lib/validation';
+import { FileSecurityError, validateFileBeforeParsing } from '@/lib/validation';
 import { formatFileSize } from '@/lib/utils';
 
 interface UploadScreenProps {
@@ -15,33 +15,29 @@ export function UploadScreen({ onFileUploaded }: UploadScreenProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isParsing, setIsParsing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const handleFile = async (file: File) => {
-    const maxSize = 10 * 1024 * 1024;
-    if (file.size > maxSize) {
-      setError('This file is larger than 10 MB, so the browser workflow cannot accept it safely. Remove unnecessary rows or columns, save a smaller copy, and try again.');
-      return;
-    }
-
-    if (!isValidFileType(file.name)) {
-      setError('This file type is not supported, so PsyStat cannot read its rows or columns. Save or export it as CSV, XLSX, or XLS, then choose that copy.');
-      return;
-    }
-
+    abortControllerRef.current?.abort();
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
     setError(null);
+    setIsParsing(true);
 
     try {
+      const extension = await validateFileBeforeParsing(file);
       let data: unknown[][];
       let headers: string[] = [];
       let sheets: string[] = [];
 
-      if (file.name.toLowerCase().endsWith('.csv')) {
-        const csvData = await parseCSVFile(file);
+      if (extension === 'csv') {
+        const csvData = await parseCSVFile(file, abortController.signal);
         data = csvData.data;
         headers = csvData.headers;
       } else {
-        const excelData = await parseExcelFile(file);
+        const excelData = await parseExcelFile(file, abortController.signal);
         data = excelData.data;
         headers = excelData.headers;
         sheets = excelData.sheets || [];
@@ -54,8 +50,18 @@ export function UploadScreen({ onFileUploaded }: UploadScreenProps) {
 
       onFileUploaded(file, data, headers, sheets);
     } catch (err) {
-      console.error('File parsing failed without exposing file content:', err instanceof Error ? err.name : 'Unknown error');
-      setError('PsyStat could not read the spreadsheet structure, so any analysis could be incomplete or incorrect. Open the file in spreadsheet software, save a clean CSV or XLSX copy with one header row, and try again.');
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setError('Parsing was cancelled. No dataset was loaded; choose a file when you are ready to try again.');
+      } else if (err instanceof FileSecurityError) {
+        setError(`${err.message} PsyStat rejected the file before analysis to protect this browser session. Check the source file or save a smaller, unencrypted CSV/XLSX copy and try again.`);
+      } else {
+        setError('PsyStat could not safely read this file. It may be corrupted, encrypted, or unsupported. Save a clean, unencrypted CSV or XLSX copy and try again.');
+      }
+    } finally {
+      if (abortControllerRef.current === abortController) {
+        abortControllerRef.current = null;
+        setIsParsing(false);
+      }
     }
   };
 
@@ -97,7 +103,7 @@ export function UploadScreen({ onFileUploaded }: UploadScreenProps) {
           </div>
           <h2 className="mt-5 text-lg font-semibold tracking-[-0.02em] text-[var(--primary-text)]">Drop your dataset here</h2>
           <p className="mt-2 max-w-md text-sm leading-6 text-[var(--secondary-text)]">Drag and drop a file, or browse from your device. Maximum file size is 10 MB.</p>
-          <Button type="button" className="mt-5" onClick={triggerFileSelect}>Browse files</Button>
+          <Button type="button" className="mt-5" onClick={triggerFileSelect} disabled={isParsing}>{isParsing ? 'Reading file…' : 'Browse files'}</Button>
           <input
             type="file"
             ref={fileInputRef}
@@ -121,12 +127,14 @@ export function UploadScreen({ onFileUploaded }: UploadScreenProps) {
               <p className="truncate text-sm font-medium text-[var(--primary-text)]">{selectedFile.name}</p>
               <p className="data-value mt-0.5 text-xs text-[var(--muted-text)]">{formatFileSize(selectedFile.size)}</p>
             </div>
-            <CheckCircle2 aria-label="File selected" className="h-4 w-4 text-[var(--success)]" />
+            {isParsing
+              ? <Button type="button" variant="outline" size="sm" onClick={() => abortControllerRef.current?.abort()}>Cancel</Button>
+              : <CheckCircle2 aria-label="File selected" className="h-4 w-4 text-[var(--success)]" />}
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              onClick={() => { setSelectedFile(null); setError(null); }}
+              onClick={() => { abortControllerRef.current?.abort(); setSelectedFile(null); setError(null); }}
               aria-label={`Remove ${selectedFile.name}`}
             >
               <X aria-hidden="true" className="h-4 w-4" />

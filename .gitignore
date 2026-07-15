@@ -22,6 +22,17 @@
 # production
 /build
 
+# local research data and generated PsyStat exports
+/data/
+/datasets/
+/downloads/
+/exports/
+*_scored.csv
+*_scoring-configuration.json
+*_reliability-results.csv
+*_reliability-results.json
+psystat-beta-feedback.json
+
 # misc
 .DS_Store
 *.pem

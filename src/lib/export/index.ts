@@ -1,9 +1,22 @@
-function escapeCsvCell(value: unknown): string {
+/**
+ * Prevent spreadsheet programs from interpreting untrusted text as a formula.
+ * Numeric values and strings containing only a finite negative number remain numeric.
+ */
+export function neutralizeSpreadsheetFormula(value: unknown): string {
   if (value === null || value === undefined) {
     return '';
   }
 
   const text = String(value);
+  const isFiniteNegativeNumber = text.startsWith('-')
+    && text.trim() === text
+    && text.length > 1
+    && Number.isFinite(Number(text));
+  return /^[=+@\t\r-]/.test(text) && !isFiniteNegativeNumber ? `'${text}` : text;
+}
+
+function escapeCsvCell(value: unknown): string {
+  const text = neutralizeSpreadsheetFormula(value);
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
