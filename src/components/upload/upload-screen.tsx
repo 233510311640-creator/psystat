@@ -20,12 +20,12 @@ export function UploadScreen({ onFileUploaded }: UploadScreenProps) {
   const handleFile = async (file: File) => {
     const maxSize = 10 * 1024 * 1024;
     if (file.size > maxSize) {
-      setError('File size exceeds the 10 MB limit. Choose a smaller file.');
+      setError('This file is larger than 10 MB, so the browser workflow cannot accept it safely. Remove unnecessary rows or columns, save a smaller copy, and try again.');
       return;
     }
 
     if (!isValidFileType(file.name)) {
-      setError('Unsupported file type. Choose a CSV or Excel file (.csv, .xlsx, .xls).');
+      setError('This file type is not supported, so PsyStat cannot read its rows or columns. Save or export it as CSV, XLSX, or XLS, then choose that copy.');
       return;
     }
 
@@ -48,14 +48,14 @@ export function UploadScreen({ onFileUploaded }: UploadScreenProps) {
       }
 
       if (headers.length === 0) {
-        setError('The file is empty or does not contain a header row.');
+        setError('The file is empty or has no readable header row, so PsyStat cannot identify variables. Add one header row and at least one participant row, save the file, and try again.');
         return;
       }
 
       onFileUploaded(file, data, headers, sheets);
     } catch (err) {
-      console.error('Error parsing file:', err);
-      setError('We could not process this file. Check its structure or try another file.');
+      console.error('File parsing failed without exposing file content:', err instanceof Error ? err.name : 'Unknown error');
+      setError('PsyStat could not read the spreadsheet structure, so any analysis could be incomplete or incorrect. Open the file in spreadsheet software, save a clean CSV or XLSX copy with one header row, and try again.');
     }
   };
 

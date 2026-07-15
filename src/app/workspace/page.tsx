@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import {
   BarChart3,
   CircleHelp,
@@ -186,8 +187,7 @@ export default function Workspace() {
       return;
     }
     if (target === 'help') {
-      setActiveArea('help');
-      document.getElementById('workspace-help')?.scrollIntoView({ behavior: 'smooth' });
+      window.location.assign('/help');
       return;
     }
     if (!parsedData) return;
@@ -222,7 +222,7 @@ export default function Workspace() {
         </div>
         <div>
           <p className="text-base font-semibold tracking-[-0.03em] text-[var(--primary-text)]">PsyStat</p>
-          <p className="text-[0.65rem] font-medium uppercase tracking-[0.12em] text-[var(--muted-text)]">Research workspace</p>
+          <p className="text-[0.65rem] font-medium uppercase tracking-[0.12em] text-[var(--light-blue)]">Private Beta</p>
         </div>
       </div>
 
@@ -266,6 +266,12 @@ export default function Workspace() {
             Processed locally
           </div>
           <p className="mt-1.5 text-[0.68rem] leading-4 text-[var(--muted-text)]">Your dataset never leaves this browser.</p>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2">
+          <Link href="/privacy" className="text-[0.68rem] text-[var(--secondary-text)] hover:text-[var(--light-blue)]">Privacy</Link>
+          <Link href="/methodology" className="text-[0.68rem] text-[var(--secondary-text)] hover:text-[var(--light-blue)]">Methodology</Link>
+          <Link href="/limitations" className="text-[0.68rem] text-[var(--secondary-text)] hover:text-[var(--light-blue)]">Limitations</Link>
+          <Link href="/beta-feedback" className="text-[0.68rem] text-[var(--secondary-text)] hover:text-[var(--light-blue)]">Feedback</Link>
         </div>
       </div>
     </div>
@@ -400,6 +406,10 @@ export default function Workspace() {
               )}
             </div>
 
+            <aside className="mt-5 rounded-xl border border-[rgba(251,191,36,0.22)] bg-[rgba(251,191,36,0.05)] px-4 py-3 text-xs leading-5 text-[var(--secondary-text)]">
+              <strong className="text-[var(--warning)]">Private beta:</strong> PsyStat is currently in private beta. Verify results before using them in submitted academic work.
+            </aside>
+
             <section id="workspace-help" className="mt-5 flex flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[rgba(17,28,46,0.55)] p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <ShieldCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--success)]" />
@@ -408,7 +418,7 @@ export default function Workspace() {
                   <p className="mt-0.5 text-xs leading-5 text-[var(--secondary-text)]">Files are parsed and scored locally. Nothing is uploaded to PsyStat.</p>
                 </div>
               </div>
-              <p className="text-xs text-[var(--muted-text)]">Need help? Follow the numbered workflow from left to right.</p>
+              <Link href="/help" className="text-xs font-semibold text-[var(--light-blue)]">Open the guided tutorial</Link>
             </section>
           </div>
         </main>

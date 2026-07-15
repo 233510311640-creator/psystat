@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { HelpLink } from '@/components/ui/help-link';
 import { createCsv, downloadTextFile } from '@/lib/export';
 import { buildScoringConfiguration, scoreDataset, validateScaleRange } from '@/lib/scoring';
 import type {
@@ -248,6 +249,7 @@ export function QuestionnaireScoring({
           <p className="page-guidance">
             Select items, define the response scale, and preview deterministic scores before exporting. Changes recalculate immediately in your browser.
           </p>
+          <div className="mt-2 flex flex-wrap gap-4"><HelpLink>Reverse scoring</HelpLink><HelpLink>Completion threshold</HelpLink></div>
         </div>
         <Button variant="outline" onClick={onReset}>Upload a different file</Button>
       </div>
@@ -264,7 +266,7 @@ export function QuestionnaireScoring({
         >
           {eligibleVariables.length === 0 ? (
             <div className="rounded-md border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800">
-              No included numeric or ordinal variables are available. Go back and set questionnaire columns to Scale/Continuous or Ordinal.
+              <strong>No questionnaire variables are available.</strong> PsyStat needs numeric or ordinal columns to create scores. Go back to variable configuration, set the questionnaire columns to Scale/Continuous or Ordinal, include them, and return here.
             </div>
           ) : (
             <>
@@ -289,6 +291,11 @@ export function QuestionnaireScoring({
                   {selectedItems.length === eligibleVariables.length ? 'Clear selection' : 'Select all eligible'}
                 </Button>
               </div>
+              {selectedItems.length === 0 && (
+                <p role="status" className="mb-4 rounded-md border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800">
+                  <strong>No questionnaire items are selected.</strong> PsyStat cannot create or export a score without items. Select the columns belonging to one questionnaire, then continue to the response scale.
+                </p>
+              )}
               <div className="overflow-x-auto rounded-lg border">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
@@ -363,12 +370,12 @@ export function QuestionnaireScoring({
           </div>
           {!scaleRangeIsValid && (
             <p className="mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-              Minimum score must be lower than maximum score.
+              <strong>The response range is invalid.</strong> PsyStat cannot identify valid responses or reverse items unless the minimum is lower than the maximum. Enter the questionnaire&apos;s lowest and highest permitted response values.
             </p>
           )}
           {scaleRangeIsValid && outOfRangeEntries.length > 0 && (
             <div className="mt-3 rounded-md border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800">
-              <p className="font-medium">Observed values outside this scale:</p>
+              <p className="font-medium">Some responses fall outside this scale, so they will be treated as unavailable and may prevent scores. Confirm the scale range and missing-value codes, then correct the source data or settings if needed:</p>
               <ul className="mt-1 list-disc pl-5">
                 {outOfRangeEntries.map(([itemId, count]) => (
                   <li key={itemId}>
@@ -594,6 +601,7 @@ export function QuestionnaireScoring({
 
           {scoringResult.errors.length > 0 && (
             <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              <p className="font-semibold">Scores and export are unavailable because the configuration is incomplete. Review the points below, make the requested change, and preview again.</p>
               <ul className="list-disc pl-5">
                 {scoringResult.errors.map((error) => <li key={error}>{error}</li>)}
               </ul>

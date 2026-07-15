@@ -8,7 +8,7 @@ test('rejects unsupported file types', async ({ page }) => {
     mimeType: 'text/plain',
     buffer: Buffer.from('not a dataset'),
   });
-  await expect(page.getByRole('alert').filter({ hasText: 'Unsupported file type' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'file type is not supported' })).toBeVisible();
 });
 
 test('rejects files larger than 10 MB using an in-memory fixture', async ({ page }) => {
@@ -18,7 +18,7 @@ test('rejects files larger than 10 MB using an in-memory fixture', async ({ page
     mimeType: 'text/csv',
     buffer: Buffer.alloc((10 * 1024 * 1024) + 1, 65),
   });
-  await expect(page.getByRole('alert').filter({ hasText: 'File size exceeds the 10 MB limit' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'larger than 10 MB' })).toBeVisible();
 });
 
 test('rejects an empty CSV with a recoverable validation message', async ({ page }) => {
@@ -50,7 +50,7 @@ test('prevents scoring without selected items and rejects an invalid scale range
   await page.getByRole('button', { name: 'Continue to response scale' }).click();
   await page.getByLabel('Minimum score').fill('5');
   await page.getByLabel('Maximum score').fill('1');
-  await expect(page.getByText('Minimum score must be lower than maximum score.')).toBeVisible();
+  await expect(page.getByText(/response range is invalid/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continue to reverse scoring' })).toBeDisabled();
 });
 
@@ -60,6 +60,6 @@ test('warns when observed item values fall outside the configured response range
   await page.getByRole('button', { name: 'Prepare analysis', exact: true }).click();
   await page.getByRole('checkbox', { name: 'Select Stress_1' }).check();
   await page.getByRole('button', { name: 'Continue to response scale' }).click();
-  await expect(page.getByText('Observed values outside this scale:')).toBeVisible();
+  await expect(page.getByText(/responses fall outside this scale/)).toBeVisible();
   await expect(page.getByText('Stress_1: 1')).toBeVisible();
 });

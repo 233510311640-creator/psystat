@@ -11,10 +11,10 @@ test('landing page loads, shows its main heading, navigates to the workspace, an
   await expect(page).toHaveTitle(/PsyStat/);
   await expect(page.getByRole('heading', {
     level: 1,
-    name: /Questionnaire scoring, without the statistical software maze/,
+    name: /Transparent analysis for psychology questionnaires/,
   })).toBeVisible();
 
-  await page.getByRole('link', { name: /Start a new analysis/ }).click();
+  await page.getByRole('link', { name: 'Analyse a dataset', exact: true }).first().click();
   await expect(page).toHaveURL(/\/workspace$/);
   await expect(page.getByRole('heading', { name: 'Upload your dataset' })).toBeVisible();
   expect(errors).toEqual([]);

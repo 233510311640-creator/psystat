@@ -303,10 +303,48 @@ button:not(:disabled),
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--light-blue);
   outline-offset: 2px;
 }
+
+.info-content section {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--main-surface);
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.info-content h2 {
+  color: var(--primary-text);
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.info-content h3 { color: var(--primary-text); font-size: 0.875rem; font-weight: 650; }
+.info-content p, .info-content li, .info-content dd { color: var(--secondary-text); font-size: 0.875rem; line-height: 1.65; }
+.info-content p { margin-top: 0.75rem; }
+.info-content ul { margin-top: 0.75rem; list-style: disc; padding-left: 1.25rem; }
+.info-content li + li { margin-top: 0.4rem; }
+.info-content dl { margin-top: 0.75rem; display: grid; gap: 1rem; }
+.info-content dt { color: var(--primary-text); font-size: 0.875rem; font-weight: 650; }
+.info-content dd { margin-top: 0.2rem; }
+
+.primary-link-button {
+  display: inline-flex; min-height: 3rem; flex-shrink: 0; align-items: center; justify-content: center; gap: 0.5rem;
+  border: 1px solid var(--primary-blue); border-radius: 0.75rem; background: var(--primary-blue); padding: 0 1.25rem;
+  color: white; font-size: 0.875rem; font-weight: 650;
+}
+
+.tutorial-list { display: grid; gap: 0.75rem; }
+.tutorial-list li { display: flex; gap: 0.75rem; border-top: 1px solid var(--border); padding-top: 0.75rem; }
+.tutorial-list li > span { display: flex; height: 1.75rem; width: 1.75rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 0.6rem; background: rgba(137,217,255,0.08); color: var(--light-blue); font-family: var(--font-mono); font-size: 0.75rem; }
+.tutorial-list p { margin-top: 0.2rem; }
+
+.feedback-field { display: grid; gap: 0.5rem; margin-top: 1.25rem; color: var(--secondary-text); font-size: 0.875rem; font-weight: 600; }
+.feedback-field textarea, .feedback-field select { width: 100%; border: 1px solid var(--border); border-radius: 0.75rem; background: var(--app-background); padding: 0.7rem 0.75rem; color: var(--primary-text); font-weight: 400; }
 
 .reliability-workspace table {
   border-collapse: separate;

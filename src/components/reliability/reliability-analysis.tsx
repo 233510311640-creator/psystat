@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { createCsv, downloadTextFile } from '@/lib/export';
+import { HelpLink } from '@/components/ui/help-link';
 import {
   buildReliabilityCsvRows,
   buildReliabilityExport,
@@ -140,6 +141,7 @@ export function ReliabilityAnalysis({
           <p className="page-guidance">
             Review deterministic reliability statistics calculated from the scored item values. The imported dataset remains unchanged.
           </p>
+          <div className="mt-2"><HelpLink>Reliability missing-data strategy</HelpLink></div>
         </div>
         <Button variant="outline" onClick={onBackToScoring}>
           <ArrowLeft aria-hidden="true" className="h-4 w-4" />Questionnaire scoring
@@ -154,6 +156,7 @@ export function ReliabilityAnalysis({
           <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[var(--secondary-text)]">
             {errors.map((error) => <li key={error}>{error}</li>)}
           </ul>
+          <p className="mt-3 text-sm text-[var(--secondary-text)]">Reliability cannot be calculated from the current settings. Return to questionnaire scoring, correct the item selection or response range, and try again.</p>
         </section>
       ) : (
         <div className="grid min-w-0 items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_19rem]">
@@ -186,7 +189,7 @@ export function ReliabilityAnalysis({
               </p>
               <div className="mt-4 rounded-xl border border-[rgba(137,217,255,0.18)] bg-[rgba(137,217,255,0.05)] p-4 text-sm leading-6 text-[var(--secondary-text)]">
                 {result.scale.cronbachAlpha === null
-                  ? 'Cronbach’s alpha is unavailable for the current complete-response data.'
+                  ? 'Cronbach’s alpha is unavailable because there are too few complete responses, too few items, or no variation in total scores. Review the warnings, confirm missing codes and item settings, and use enough varying complete responses.'
                   : `Cronbach’s alpha for the selected items was ${formatApaCoefficient(result.scale.cronbachAlpha)}.`}{' '}
                 This coefficient summarizes internal consistency for this dataset. Reliability should be interpreted alongside item content, dimensionality, sample characteristics, and study design.
               </div>
@@ -347,6 +350,7 @@ export function ReliabilityAnalysis({
                 <option value="available-case-threshold">Available-case item diagnostics</option>
               </Select>
             </label>
+            <p className="mt-2 text-[0.68rem] leading-4 text-[var(--muted-text)]">Overall alpha always uses listwise-complete rows. The available-case option affects item diagnostics only. <a href="/methodology" className="text-[var(--light-blue)] underline underline-offset-2">Review methodology</a>.</p>
 
             <dl className="mt-5 divide-y divide-[var(--border)]">
               {[

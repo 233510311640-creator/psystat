@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { HelpLink } from '@/components/ui/help-link';
 import { variableTypes } from '@/types/variables';
 import type { MissingValueCode, VariableConfig, VariableType } from '@/types/variables';
 
@@ -77,6 +78,7 @@ export function VariableConfiguration({
             <p className="eyebrow">Step 3 of 4</p>
             <h1 id="variables-title" className="page-title mt-2">Configure variables</h1>
             <p className="page-guidance">Review detected types, exclude columns you do not need, and define any values that should be treated as missing.</p>
+            <div className="mt-2 flex flex-wrap gap-4"><HelpLink>Variable types</HelpLink><HelpLink>Missing-value codes</HelpLink></div>
           </div>
           <Button variant="outline" onClick={onReset}>Upload a different file</Button>
         </div>

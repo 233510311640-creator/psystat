@@ -367,14 +367,14 @@ function buildWarnings(
     warnings.push({
       code: 'fewer-than-two-items',
       level: 'warning',
-      message: 'Cronbach’s alpha requires at least two included items.',
+      message: 'Cronbach’s alpha is unavailable because fewer than two items are selected. Select at least two questionnaire items and run reliability again.',
     });
   }
   if (scale.itemCount >= 2 && scale.validParticipantCount < 2) {
     warnings.push({
       code: 'fewer-than-two-participants',
       level: 'warning',
-      message: 'Fewer than two participants have complete responses, so alpha is unavailable.',
+      message: 'Cronbach’s alpha is unavailable because fewer than two participants have complete responses. Confirm missing codes and the response range, or use a dataset with at least two complete varying responses.',
     });
   } else if (scale.validParticipantCount < 10) {
     warnings.push({
@@ -393,7 +393,7 @@ function buildWarnings(
     warnings.push({
       code: 'zero-total-variance',
       level: 'warning',
-      message: 'Every complete participant has the same total score, so Cronbach’s alpha is unavailable.',
+      message: 'Cronbach’s alpha is unavailable because every complete participant has the same total score. Confirm item coding and reverse scoring; if the data are correct, reliability cannot be estimated from this sample.',
     });
   }
   if (scale.cronbachAlpha !== null && scale.cronbachAlpha < 0) {
@@ -410,7 +410,7 @@ function buildWarnings(
         code: 'constant-item',
         level: 'warning',
         itemId: item.id,
-        message: `${item.name} is constant across its valid observations.`,
+        message: `${item.name} is constant across its valid observations, so it cannot contribute covariance information. Confirm its coding and missing values before interpreting reliability.`,
       });
     }
     if (item.outOfRangeCount > 0) {
@@ -426,7 +426,7 @@ function buildWarnings(
         code: 'excessive-missingness',
         level: 'caution',
         itemId: item.id,
-        message: `${item.name} is unavailable for ${item.missingN} of ${input.participants.length} participants (more than 20%).`,
+        message: `${item.name} is unavailable for ${item.missingN} of ${input.participants.length} participants (more than 20%), which reduces usable sample size. Confirm missing codes and inspect the source column before interpreting results.`,
       });
     }
     if (item.correctedItemTotalCorrelation === null) {
@@ -434,7 +434,7 @@ function buildWarnings(
         code: 'item-total-unavailable',
         level: 'warning',
         itemId: item.id,
-        message: `The corrected item-total correlation for ${item.name} is unavailable because there are too few usable pairs or one variable has zero variance.`,
+        message: `The corrected item-total correlation for ${item.name} is unavailable because there are too few usable pairs or one variable has zero variance. Confirm coding and missingness; do not interpret this diagnostic until enough varying pairs are available.`,
       });
     } else if (item.correctedItemTotalCorrelation < 0) {
       warnings.push({
