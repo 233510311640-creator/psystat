@@ -1,4 +1,5 @@
 import { Layout } from '@/components/layout/layout';
+import { Analytics } from '@vercel/analytics/react';
 import './globals.css';
 import type { Metadata } from 'next';
 
@@ -21,6 +22,7 @@ export default function RootLayout({
         <Layout>
           {children}
         </Layout>
+        <Analytics />
       </body>
     </html>
   );
