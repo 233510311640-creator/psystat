@@ -1,5 +1,5 @@
 import { Layout } from '@/components/layout/layout';
-import { Analytics } from '@vercel/analytics/react';
+import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 import type { Metadata } from 'next';
 
